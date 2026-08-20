@@ -17,12 +17,19 @@ Two constants define the NOvA time base:
     A NOvA timestamp is an unsigned 64-bit count of these ticks since the
     NOvA epoch.
 
-NOvA time does **not** contain leap seconds, while UNIX time does.  Leap
-seconds inserted *after* the NOvA epoch therefore have to be added when
-going from UNIX time to NOvA time (and removed going the other way).  The
-table of leap seconds is expressed as the UNIX ``time_t`` value of the last
-second *before* each inserted leap second and can be overridden per-call or
-via configuration (see :data:`DEFAULT_LEAP_SECONDS`).
+NOvA time is a continuous count of elapsed SI seconds.  It has no special
+timestamp for a leap second, but the elapsed second is still counted.  POSIX
+UNIX time also has no leap-second timestamp; its numeric count follows a
+calendar in which every UTC day has 86400 seconds.  Consequently, after each
+leap second, POSIX UNIX time is one second behind NOvA time.  To map a UNIX
+timestamp onto the NOvA timescale, the conversion first forms an adjusted
+UNIX-second value:
+``unix_seconds + the number of post-epoch leap seconds already crossed``.
+It then subtracts ``NOVA_EPOCH`` and multiplies by ``NOVA_TIME_FACTOR``.
+The reverse conversion subtracts those same leap seconds from the NOvA-based
+UNIX-second value.  The table is expressed as the UNIX ``time_t`` value of
+the last second *before* each inserted leap second and can be overridden
+per-call or via configuration (see :data:`DEFAULT_LEAP_SECONDS`).
 
 Implementation note
 -------------------
